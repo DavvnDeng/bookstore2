@@ -1,0 +1,70 @@
+Table book {
+  id varchar [primary key]
+  title varchar
+  author varchar
+  publisher varchar
+  original_title varchar
+  translator varchar
+  pub_year varchar
+  pages int
+  price int
+  currency_unit varchar
+  binding varchar
+  isbn varchar
+  author_intro varchar
+  book_intro varchar
+  content varchar
+  tags varchar
+  picture blob
+}
+
+Table "user" {
+  user_id varchar [primary key]
+  password varchar [not null]
+  balance decimal(10,2) [not null, default: 0]
+  token varchar
+  terminal varchar
+}
+
+Table recharge_record {
+  record_id int [primary key, increment]
+  user_id varchar [not null, ref: > user.user_id]
+  money decimal(10,2) [not null]
+}
+
+Table store {
+  store_id varchar [primary key]
+  seller_id varchar [not null, ref: > user.user_id]
+}
+
+Table inventory {
+  store_id varchar [not null, ref: > store.store_id]
+  book_id varchar [not null, ref: > book.id]
+  amount int [not null, default: 0]
+  book_info text
+
+  indexes {
+    (store_id, book_id) [pk]
+  }
+}
+
+Table "order" {
+  order_id varchar [primary key]
+  buyer_id varchar [not null, ref: > user.user_id]
+  store_id varchar [not null, ref: > store.store_id]
+  total_price decimal(10,2) [not null]
+  status TEXT [not null , default:'pending']
+  create_time TIMESTAMP [not null ,DEFAULT :'CURRENT_TIMESTAMP']
+  update_time TIMESTAMP [not null,DEFAULT: 'CURRENT_TIMESTAMP']
+}
+
+Table order_detail {
+  order_id varchar [not null, ref: > order.order_id]
+  book_id varchar [not null, ref: > book.id]
+  count int [not null]
+  each_price decimal(10,2) [not null,ref: > book.price]
+
+  indexes {
+    (order_id, book_id) [pk]
+  }
+}
